@@ -1,0 +1,634 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
+  <title>Dark Web Directory • Developer Tech Master (Educational)</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: #0c0f14;
+      color: #e0e0e0;
+      display: flex;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    /* Scrollbar styling */
+    ::-webkit-scrollbar {
+      width: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #1a1e24;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #3a3f4a;
+      border-radius: 3px;
+    }
+
+    .app {
+      display: flex;
+      width: 100%;
+      height: 100vh;
+    }
+
+    /* Sidebar */
+    .sidebar {
+      width: 260px;
+      background: #12161c;
+      border-right: 1px solid #2a2f38;
+      display: flex;
+      flex-direction: column;
+      padding: 24px 16px;
+      flex-shrink: 0;
+      overflow-y: auto;
+    }
+
+    .sidebar h2 {
+      font-size: 1.2rem;
+      font-weight: 600;
+      background: linear-gradient(135deg, #6ee7b7, #3b82f6);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 24px;
+      letter-spacing: -0.2px;
+    }
+
+    .sidebar ul {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .sidebar li {
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      color: #b0b8c1;
+      background: transparent;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      letter-spacing: -0.1px;
+      border: 1px solid transparent;
+    }
+
+    .sidebar li i {
+      font-style: normal;
+      font-size: 1rem;
+    }
+
+    .sidebar li:hover {
+      background: #1e2630;
+      color: #f0f4f8;
+      border-color: #2d3748;
+    }
+
+    .sidebar li.active {
+      background: #1e2a3a;
+      color: #6ee7b7;
+      border-color: #6ee7b750;
+      font-weight: 600;
+      box-shadow: 0 4px 12px rgba(110, 231, 183, 0.08);
+    }
+
+    /* Main content */
+    .main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      background: #0c0f14;
+    }
+
+    .header {
+      padding: 20px 28px 12px;
+      border-bottom: 1px solid #20262e;
+      background: #0c0f14;
+      flex-shrink: 0;
+    }
+
+    .header h1 {
+      font-size: 1.7rem;
+      font-weight: 700;
+      letter-spacing: -0.5px;
+      background: linear-gradient(to right, #a5f3fc, #6ee7b7);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .header .subtitle {
+      font-size: 0.85rem;
+      color: #7f8ea3;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .badge {
+      background: #1e2a3a;
+      color: #6ee7b7;
+      padding: 2px 10px;
+      border-radius: 20px;
+      font-weight: 600;
+      font-size: 0.75rem;
+      letter-spacing: 0.3px;
+      border: 1px solid #6ee7b730;
+    }
+
+    .search-wrapper {
+      position: relative;
+      width: 100%;
+      max-width: 500px;
+    }
+
+    .search-wrapper input {
+      width: 100%;
+      padding: 12px 18px 12px 44px;
+      background: #1a1f28;
+      border: 1px solid #2d3540;
+      border-radius: 14px;
+      color: #e5e7eb;
+      font-size: 0.95rem;
+      outline: none;
+      transition: all 0.2s ease;
+      letter-spacing: 0.2px;
+    }
+
+    .search-wrapper input::placeholder {
+      color: #5c6a7a;
+    }
+
+    .search-wrapper input:focus {
+      border-color: #6ee7b7;
+      box-shadow: 0 0 0 3px rgba(110, 231, 183, 0.1);
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 16px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: #5c6a7a;
+      font-size: 1rem;
+    }
+
+    .links-scroll {
+      flex: 1;
+      overflow-y: auto;
+      padding: 20px 28px;
+    }
+
+    .category-section {
+      margin-bottom: 32px;
+    }
+
+    .category-title {
+      font-size: 1.1rem;
+      font-weight: 600;
+      color: #cbd5e1;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      letter-spacing: -0.2px;
+      border-left: 4px solid #6ee7b7;
+      padding-left: 14px;
+    }
+
+    .link-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(380px, 1fr));
+      gap: 12px;
+    }
+
+    .link-card {
+      background: #121820;
+      border: 1px solid #1e2732;
+      border-radius: 14px;
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      transition: all 0.2s ease;
+      word-break: break-word;
+      backdrop-filter: blur(4px);
+    }
+
+    .link-card:hover {
+      border-color: #3b4b5e;
+      background: #161e28;
+      box-shadow: 0 8px 18px rgba(0, 0, 0, 0.3);
+    }
+
+    .link-info {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 0;
+    }
+
+    .link-name {
+      font-weight: 600;
+      font-size: 0.95rem;
+      color: #e2e8f0;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      letter-spacing: -0.1px;
+    }
+
+    .link-url {
+      font-family: 'SF Mono', 'Fira Code', 'Cascadia Code', monospace;
+      font-size: 0.8rem;
+      color: #7f8ea3;
+      word-break: break-all;
+      background: #0b1016;
+      padding: 4px 8px;
+      border-radius: 6px;
+      border: 1px solid #1f2937;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 220px;
+      display: block;
+    }
+
+    .actions {
+      display: flex;
+      gap: 6px;
+      flex-shrink: 0;
+      margin-left: 12px;
+    }
+
+    .btn {
+      background: #1e2732;
+      border: none;
+      color: #b9c2d0;
+      padding: 6px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.8rem;
+      transition: all 0.15s;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      border: 1px solid transparent;
+      white-space: nowrap;
+    }
+
+    .btn:hover {
+      background: #2a3542;
+      color: #f0f4f8;
+      border-color: #3f5068;
+    }
+
+    .btn.copy {
+      color: #6ee7b7;
+    }
+
+    .btn.copy:hover {
+      background: #1e3a3a;
+      border-color: #6ee7b750;
+    }
+
+    .warning-note {
+      background: #1e1a0c;
+      border-left: 4px solid #f59e0b;
+      color: #fcd34d;
+      padding: 12px 16px;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      margin-bottom: 20px;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 48px;
+      color: #5c6a7a;
+    }
+
+    @media (max-width: 800px) {
+      .app {
+        flex-direction: column;
+      }
+      .sidebar {
+        width: 100%;
+        flex-shrink: 0;
+        max-height: 180px;
+        overflow-y: auto;
+        flex-direction: row;
+        flex-wrap: wrap;
+        padding: 12px;
+      }
+      .sidebar h2 {
+        display: none;
+      }
+      .sidebar ul {
+        flex-direction: row;
+        flex-wrap: wrap;
+        gap: 6px;
+      }
+      .link-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+<div class="app">
+  <!-- Sidebar categories -->
+  <aside class="sidebar">
+    <h2>📁 Categories</h2>
+    <ul id="categoryList">
+      <li data-category="hidden-wiki" class="active"><span>🌐</span> Hidden Wiki Sites</li>
+      <li data-category="bitcoin-anonymity"><span>🪙</span> Bitcoin Anonymity</li>
+      <li data-category="drug-stores"><span>💊</span> Drug Stores</li>
+      <li data-category="commercial"><span>💼</span> Commercial Links</li>
+      <li data-category="everything-else"><span>🧩</span> Everything Else</li>
+      <li data-category="old-v2"><span>📼</span> Old v2 .onion</li>
+    </ul>
+  </aside>
+
+  <!-- Main content -->
+  <main class="main">
+    <div class="header">
+      <h1>
+        <span>🛡️ Developer Tech Master</span>
+        <span class="badge">2025 Directory</span>
+      </h1>
+      <div class="subtitle">
+        <span>📚 Educational purpose only · Requires Tor Browser</span>
+        <span class="badge" style="background:#2d1e2a; color:#f472b6;">.onion links</span>
+      </div>
+      <div class="search-wrapper">
+        <span class="search-icon">🔍</span>
+        <input type="text" id="searchInput" placeholder="Search by name or .onion URL...">
+      </div>
+    </div>
+
+    <div class="links-scroll" id="linksContainer">
+      <!-- Dynamically filled -->
+    </div>
+  </main>
+</div>
+
+<script>
+  (function() {
+    // ---- DATA ----
+    const categories = {
+      "hidden-wiki": {
+        title: "🌐 Hidden Wiki / Onion Indexes",
+        links: [
+          { name: "OnionLinks v3", url: "http://s4k4ceiapwwgcm3mkb6e4diqecpo7kvdnfr5gg7sph7jjppqkvwwqtyd.onion/" },
+          { name: "The Hidden Wiki", url: "http://6nhmgdpnyoljh5uzr5kwlatx2u3diou4ldeommfxjz3wkhalzgjqxzqd.onion/" },
+          { name: "Another Hidden Wiki", url: "http://2jwcnprqbugvyi6ok2h2h7u26qc6j5wxm7feh3znlh2qu3h6hjld4kyd.onion/" },
+          { name: "Pug’s Ultimate Dark Web Guide", url: "http://jgwe5cjqdbyvudjqskaajbfibfewew4pndx52dye7ug3mt3jimmktkid.onion/" },
+          { name: "The original hidden wiki", url: "http://zqktlwiuavvvqqt4ybvgvi7tyo4hjl5xgfuvpdf6otjiycgwqbym2qad.onion/wiki/index.php/Main_Page" }
+        ]
+      },
+      "bitcoin-anonymity": {
+        title: "🪙 Bitcoin Anonymity & Mixers",
+        links: [
+          { name: "Dark Mixer – Anonymous bitcoin mixer", url: "http://y22arit74fqnnc2pbieq3wqqvkfub6gnlegx3cl6thclos4f7ya7rvad.onion/" },
+          { name: "Mixabit – Bitcoin mixer", url: "http://hqfld5smkr4b4xrjcco7zotvoqhuuoehjdvoin755iytmpk4sm7cbwad.onion/" },
+          { name: "EasyCoin – Bitcoin Wallet and Mixer", url: "http://mp3fpv6xbrwka4skqliiifoizghfbjy5uyu77wwnfruwub5s4hly2oid.onion/" },
+          { name: "Onionwallet – Anonymous and secure bitcoin wallet and mixer", url: "http://p2qzxkca42e3wccvqgby7jrcbzlf6g7pnkvybnau4szl5ykdydzmvbid.onion/" },
+          { name: "VirginBitcoins – Buy freshly mined clean bitcoins", url: "http://ovai7wvp4yj6jl3wbzihypbq657vpape7lggrlah4pl34utwjrpetwid.onion/" }
+        ]
+      },
+      "drug-stores": {
+        title: "💊 Drug Stores (Educational Listing)",
+        links: [
+          { name: "DCdutchconnectionUK – The dutch connection for the UK", url: "http://wbz2lrxhw4dd7h5t2wnoczmcz5snjpym4pr7dzjmah4vi6yywn37bdyd.onion/" },
+          { name: "DrChronic – Weed straight from the source", url: "http://iwggpyxn6qv3b2twpwtyhi2sfvgnby2albbcotcysd5f7obrlwbdbkyd.onion/" },
+          { name: "TomAndJerry – Cocaine, Heroin, MDMA and LSD from NL", url: "http://rfyb5tlhiqtiavwhikdlvb3fumxgqwtg2naanxtiqibidqlox5vispqd.onion/" },
+          { name: "420prime – Cannabis in dispensary quality from the UK", url: "http://ajlu6mrc7lwulwakojrgvvtarotvkvxqosb4psxljgobjhureve4kdqd.onion/" },
+          { name: "Bitpharma – Biggest european .onion drug store", url: "http://guzjgkpodzshso2nohspxijzk5jgoaxzqioa7vzy6qdmwpz3hq4mwfid.onion/" },
+          { name: "EuCanna – First Class Cannabis", url: "http://n6qisfgjauj365pxccpr5vizmtb5iavqaug7m7e4ewkxuygk5iim6yyd.onion/" },
+          { name: "Smokeables – Finest organic cannabis from the USA", url: "http://kl4gp72mdxp3uelicjjslqnpomqfr5cbdd3wzo5klo3rjlqjtzhaymqd.onion/" },
+          { name: "CannabisUK – UK wholesale cannabis supplier", url: "http://7mejofwihleuugda5kfnr7tupvfbaqntjqnfxc4hwmozlcmj2cey3hqd.onion/" },
+          { name: "Brainmagic – Best Darkweb psychedelics", url: "http://2ln3x7ru6psileh7il7jot2ufhol4o7nd54z663xonnnmmku4dgkx3ad.onion/" },
+          { name: "NLGrowers – Coffee Shop grade Cannabis from the Netherlands", url: "http://usmost4cbpesx552s2s4ti3c4nk2xgiu763vhcs3b4uc4ppp3zwnscyd.onion/" },
+          { name: "Peoples Drug Store – The Darkwebs best Drug supplier!", url: "http://xf2gry25d3tyxkiu2xlvczd3q7jl6yyhtpodevjugnxia2u665asozad.onion/" },
+          { name: "DeDope – German Weed Store", url: "http://sga5n7zx6qjty7uwvkxpwstyoh73shst6mx3okouv53uks7ks47msayd.onion/" }
+        ]
+      },
+      "commercial": {
+        title: "💼 More Commercial Links",
+        links: [
+          { name: "Dark Web Hackers for hire", url: "http://prjd5pmbug2cnfs67s3y65ods27vamswdaw2lnwf45ys3pjl55h2gwqd.onion/" },
+          { name: "AccMarket – Premium Paypal, Ebay and bank accounts", url: "http://55niksbd22qqaedkw36qw4cpofmbxdtbwonxam7ov2ga62zqbhgty3yd.onion/" },
+          { name: "Cardshop – USA CVV KNOWN BALANCE & Worldwide CC & CVV", url: "http://s57divisqlcjtsyutxjz2ww77vlbwpxgodtijcsrgsuts4js5hnxkhqd.onion/" },
+          { name: "Darkmining – Bitcoin mining with stolen electricity", url: "http://jbtb75gqlr57qurikzy2bxxjftzkmanynesmoxbzzcp7qf5t46u7ekqd.onion/" },
+          { name: "Bitcoin Investment Trust – earn 5-9% per week!", url: "http://jhi4v5rjly75ggha26cu2eeyfhwvgbde4w6d75vepwxt2zht5sqfhuqd.onion/" },
+          { name: "Mobile Store – Best unlocked cell phones vendor", url: "http://rxmyl3izgquew65nicavsk6loyyblztng6puq42firpvbe32sefvnbad.onion/" },
+          { name: "Kamagra 4 Bitcoin – Like Viagra but cheaper", url: "http://vhlehwexxmbnvecbmsk4ormttdvhlhbnyabai4cithvizzaduf3gmayd.onion/" },
+          { name: "OnionIdentityServices – Fake passports and ID cards", url: "http://ymvhtqya23wqpez63gyc3ke4svju3mqsby2awnhd3bk2e65izt7baqad.onion/" },
+          { name: "Uk Guns and Ammo Store", url: "http://k6m3fagp4w4wspmdt23fldnwrmknse74gmxosswvaxf3ciasficpenad.onion/" },
+          { name: "USfakeIDs – US fake ID store", url: "http://lqcjo7esbfog5t4r4gyy7jurpzf6cavpfmc4vkal4k2g4ie66ao5mryd.onion/" },
+          { name: "Counterfeit USD – High Quality USD counterfeits", url: "http://qazkxav4zzmt5xwfw6my362jdwhzrcafz7qpd5kugfgx7z7il5lyb6ad.onion/" },
+          { name: "USAcitizenship – become a citizen of the USA", url: "http://gd5x24pjoan2pddc2fs6jlmnqbawq562d2qyk6ym4peu5ihzy6gd4jad.onion/" },
+          { name: "EuroGuns", url: "http://t43fsf65omvf7grt46wlt2eo5jbj3hafyvbdb7jtr2biyre5v24pebad.onion/" },
+          { name: "Apples4Bitcoin – Iphones, Ipads and more for bitcoin", url: "http://okayd5ljzdv4gzrtiqlhtzjbflymfny2bxc2eacej3tamu2nyka7bxad.onion/" },
+          { name: "UKpassports – real UK passports", url: "http://3bp7szl6ehbrnitmbyxzvcm3ieu7ba2kys64oecf4g2b65mcgbafzgqd.onion/" },
+          { name: "ccPal – PayPals, Ebays, CCs and more", url: "http://xykxv6fmblogxgmzjm5wt6akdhm4wewiarjzcngev4tupgjlyugmc7qd.onion/" },
+          { name: "Rent-A-Hacker – Hire a hacker for Bitcoin", url: "http://kq4okz5kf4xosbsnvdr45uukjhbm4oameb6k6agjjsydycvflcewl4qd.onion/" },
+          { name: "Webuybitcoins – Sell your Bitcoins for Cash, Paypal, WU etc", url: "http://wk3mtlvp2ej64nuytqm3mjrm6gpulix623abum6ewp64444oreysz7qd.onion/" },
+          { name: "HQER – High Quality Euro bill counterfeits", url: "http://odahix2ysdtqp4lgak4h2rsnd35dmkdx3ndzjbdhk3jiviqkljfjmnqd.onion/" }
+        ]
+      },
+      "everything-else": {
+        title: "🧩 Everything Else (Forums, Tools, Archives)",
+        links: [
+          { name: "DanielWin", url: "http://danielas3rtn54uwmofdo3x2bsdifr47huasnmbgqzfrec5ubupvtpid.onion/" },
+          { name: "Hidden Answers", url: "http://answerszuvs3gg2l64e6hmnryudl5zgrmwm3vh65hzszdghblddvfiqd.onion/" },
+          { name: "aboutMastodon", url: "https://kcmykvkkt3umiyx4xouu3sjo6odz3rolqphy2i2bbdan33g3zrjfjgqd.onion/" },
+          { name: "Daniels Hosting", url: "http://dhosting4xxoydyaivckq7tsmtgi4wfs3flpeyitekkmqwu4v4r46syd.onion/" },
+          { name: "cathugger's site", url: "http://cathug2kyi4ilneggumrenayhuhsvrgn6qv2y47bgeet42iivkpynqad.onion/" },
+          { name: "Darkweb Blog", url: "http://zgeajoabenj2nac6k5cei5qy62iu5yun5gm2vjnxy65r3p3amzykwxqd.onion/" },
+          { name: "riseup searx", url: "http://ozmh2zkwx5cjuzopui64csb5ertcooi5vya6c2gm4e3vcvf2c2qvjiyd.onion/" },
+          { name: "Parckwart's Website", url: "http://45tbhx5prlejzjgn36nqaxqb6qnm73pbohuvqkpxz2zowh57bxqawkid.onion/" },
+          { name: "securejabber", url: "http://sidignlwz2odjhgcfhbueinmr23v5bubq2x43dskcebh5sbd2qrxtkid.onion/" },
+          { name: "Qubes OS", url: "http://sik5nlgfc5qylnnsr57qrbm64zbdx6t4lreyhpon3ychmxmiem7tioad.onion/" },
+          { name: "Whonix", url: "http://dds6qkxpwdeubwucdiaord2xgbbeyds25rbsgr73tbfpqpt4a6vjwsyd.onion/" },
+          { name: "OnionShare", url: "http://lldan5gahapx5k7iafb3s4ikijc4ni7gx5iywdflkba5y2ezyg6sjgyd.onion/" },
+          { name: "NanoChan", url: "http://nanochanqzaytwlydykbg5nxkgyjxk3zsrctxuoxdmbx5jbh2ydyprid.onion/" },
+          { name: "PicoChan", url: "http://picochanwvqfa2xsrfzlul4x4aqtog2eljll5qnj5iagpbhx2vmfqnid.onion/" },
+          { name: "EndChan", url: "http://enxx3byspwsdo446jujc52ucy2pf5urdbhqw3kbsfhlfjwmbpj5smdad.onion/" },
+          { name: "256Chan", url: "http://dngtk6iydmpokbyyk3irqznceft3hze6q6rasrqlz46v7pq4klxnl4yd.onion/" },
+          { name: "Snopyta", url: "http://cct5wy6mzgmft24xzw6zeaf55aaqmo6324gjlsghdhbiw5gdaaf4pkad.onion/" },
+          { name: "VYempire.xyz", url: "http://wnrgozz3bmm33em4aln3lrbewf3ikxj7fwglqgla2tpdji4znjp7viqd.onion/" },
+          { name: "SystemLI.org", url: "http://7sk2kov2xwx6cbc32phynrifegg6pklmzs7luwcggtzrnlsolxxuyfyd.onion/" },
+          { name: "CryptoStorm VPN", url: "http://stormwayszuh4juycoy4kwoww5gvcu2c4tdtpkup667pdwe4qenzwayd.onion/" },
+          { name: "Cock.li", url: "http://xdkriz6cn2avvcr2vks5lvvtmfojz2ohjzj4fhyuka55mvljeso2ztqd.onion/" },
+          { name: "Elude.in", url: "http://eludemailxhnqzfmxehy3bk5guyhlxbunfyhkcksv4gvx6d3wcf6smad.onion/" },
+          { name: "qord11.net", url: "http://lainwir3s4y5r7mqm3kurzpljyf77vty2hrrfkps6wm4nnnqzest4lqd.onion/" },
+          { name: "Course Enigma", url: "http://cgjzkysxa4ru5rhrtr6rafckhexbisbtxwg2fg743cjumioysmirhdad.onion/" },
+          { name: "Kill9", url: "http://killnod2s77o3axkktdu52aqmmy4acisz2gicbhjm4xbvxa2zfftteyd.onion/" },
+          { name: "DigDeeper", url: "http://digdeep4orxw6psc33yxa2dgmuycj74zi6334xhxjlgppw6odvkzkiad.onion/" },
+          { name: "Spyware Watchdog", url: "http://spywaredrcdg5krvjnukp3vbdwiqcv3zwbrcg6qh27kiwecm4qyfphid.onion/" },
+          { name: "May Vane Day Studios", url: "http://meynethaffeecapsvfphrcnfrx44w2nskgls2juwitibvqctk2plvhqd.onion/" },
+          { name: "Shadow Wiki", url: "http://zsxjtsgzborzdllyp64c6pwnjz5eic76bsksbxzqefzogwcydnkjy3yd.onion/" },
+          { name: "Defcon", url: "http://g7ejphhubv5idbbu3hb3wawrs5adw7tkx7yjabnf65xtzztgg4hcsqqd.onion/" },
+          { name: "Propublica", url: "http://p53lf57qovyuvwsc6xnrppyply3vtqm7l6pcobkmyqsiofyeznfu5uqd.onion/" },
+          { name: "Darknetlive", url: "http://darkzzx4avcsuofgfez5zq75cqc4mprjvfqywo45dfcaxrwqg6qrlfid.onion/" },
+          { name: "KeyBase.IO", url: "http://keybase5wmilwokqirssclfnsqrjdsi7jdir5wy7y7iu3tanwmtp6oid.onion/" },
+          { name: "CIA.GOV", url: "http://ciadotgov4sjwlzihbbgxnqg3xiyrg7so2r2o3lt5wz5ypk4sxyjstad.onion/" },
+          { name: "Internet Archive", url: "http://archivebyd3rzt3ehjpm4c3bjkyxv3hjleiytnvxcn7x32psn2kxcuid.onion/" },
+          { name: "Bible4u", url: "http://bible4u2lvhacg4b3to2e2veqpwmrc2c3tjf2wuuqiz332vlwmr4xbad.onion/" },
+          { name: "Imperial Library", url: "http://kx5thpx2olielkihfyo4jgjqfb7zx7wxr3sd4xzt26ochei4m6f7tayd.onion/" },
+          { name: "Comic Books", url: "http://nv3x2jozywh63fkohn5mwp2d73vasusjixn3im3ueof52fmbjsigw6ad.onion/" }
+        ]
+      },
+      "old-v2": {
+        title: "📼 Old v2 .onion links (deprecated)",
+        links: [
+          { name: "No v2 links provided in this list", url: "#" }
+        ]
+      }
+    };
+
+    // Current active category
+    let activeCategory = "hidden-wiki";
+    let searchTerm = "";
+
+    const categoryList = document.getElementById('categoryList');
+    const linksContainer = document.getElementById('linksContainer');
+    const searchInput = document.getElementById('searchInput');
+
+    // Render links based on category and search
+    function renderLinks() {
+      let html = '';
+      const warningHtml = `
+        <div class="warning-note">
+          <span>⚠️</span> 
+          <span><strong>Educational notice:</strong> These .onion links are listed for research and educational purposes only. Accessing them requires the Tor Browser. Always follow applicable laws.</span>
+        </div>
+      `;
+
+      // If a category is selected, show that category only; else show all?
+      // We'll show the active category only (like a filter)
+      const catData = categories[activeCategory];
+      if (!catData) {
+        linksContainer.innerHTML = `<div class="empty-state">No category selected.</div>`;
+        return;
+      }
+
+      let filteredLinks = catData.links;
+      if (searchTerm.trim() !== '') {
+        const term = searchTerm.toLowerCase();
+        filteredLinks = catData.links.filter(link =>
+          link.name.toLowerCase().includes(term) || link.url.toLowerCase().includes(term)
+        );
+      }
+
+      html += warningHtml;
+      html += `<div class="category-section">`;
+      html += `<div class="category-title">${catData.title} <span style="font-size:0.8rem; color:#7f8ea3;">(${filteredLinks.length})</span></div>`;
+
+      if (filteredLinks.length === 0) {
+        html += `<div class="empty-state">🔎 No links match your search.</div>`;
+      } else {
+        html += `<div class="link-grid">`;
+        filteredLinks.forEach(link => {
+          // Special handling for placeholder v2 link
+          const isPlaceholder = link.url === "#";
+          html += `
+            <div class="link-card">
+              <div class="link-info">
+                <div class="link-name">${escapeHtml(link.name)}</div>
+                <div class="link-url" title="${escapeHtml(link.url)}">${escapeHtml(link.url)}</div>
+              </div>
+              <div class="actions">
+                ${!isPlaceholder ? `
+                <button class="btn copy" data-url="${escapeHtml(link.url)}" title="Copy URL">
+                  📋 Copy
+                </button>
+                <button class="btn" onclick="window.open('${escapeHtml(link.url)}', '_blank')" title="Open in Tor Browser">
+                  🔗 Open
+                </button>
+                ` : `<span style="color:#5c6a7a; font-size:0.8rem;">N/A</span>`}
+              </div>
+            </div>
+          `;
+        });
+        html += `</div>`;
+      }
+      html += `</div>`;
+
+      linksContainer.innerHTML = html;
+
+      // Attach copy events
+      document.querySelectorAll('.btn.copy').forEach(btn => {
+        btn.addEventListener('click', function(e) {
+          const url = this.getAttribute('data-url');
+          navigator.clipboard.writeText(url).then(() => {
+            const originalText = this.innerHTML;
+            this.innerHTML = '✅ Copied';
+            setTimeout(() => { this.innerHTML = originalText; }, 1500);
+          }).catch(() => {
+            alert('Failed to copy. Please manually copy the URL.');
+          });
+        });
+      });
+    }
+
+    function escapeHtml(text) {
+      return String(text)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    // Category click handler
+    categoryList.addEventListener('click', function(e) {
+      const li = e.target.closest('li');
+      if (!li) return;
+      const category = li.getAttribute('data-category');
+      if (category && categories[category]) {
+        // Update active class
+        document.querySelectorAll('#categoryList li').forEach(item => item.classList.remove('active'));
+        li.classList.add('active');
+        activeCategory = category;
+        renderLinks();
+      }
+    });
+
+    // Search input
+    searchInput.addEventListener('input', function(e) {
+      searchTerm = e.target.value;
+      renderLinks();
+    });
+
+    // Initial render
+    renderLinks();
+
+    // Keep active class in sync on manual call
+  })();
+</script>
+</body>
+</html>
